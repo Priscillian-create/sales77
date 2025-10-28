@@ -1838,11 +1838,12 @@
         const db = firebase.firestore();
         const rtdb = firebase.database();
 
-        // FIX: Updated to use the correct Firestore persistence API for compat version
+        // FIX: Updated to use the correct Firestore persistence API
         // Enable offline persistence for Firestore
         try {
-            // For compat version, use this syntax:
-            db.enablePersistence()
+            const { enableIndexedDbPersistence } = firebase.firestore;
+            
+            enableIndexedDbPersistence(db)
                 .then(() => {
                     console.log("Firestore persistence enabled");
                 })
@@ -2420,8 +2421,8 @@
                         const docRef = await db.collection('sales').add(sale);
                         sale.id = docRef.id;
                         
-                        // FIX: Update local cache to ensure UI updates immediately
-                        sales.push(sale);
+                        // FIX: Don't update local cache here - let the real-time listener handle it
+                        // This prevents duplication
                         saveToLocalStorage();
                         
                         return { success: true, sale };
